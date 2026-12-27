@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>تحدي العشرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+  :root{
+    --bg:#f3f5fa; --panel:#ffffff; --panel2:#eef1f8;
+    --ink:#17203a; --muted:#5b657d; --line:#dbe1ee;
+    --p1:#2563eb; --p1-soft:#e3ecfe;
+    --p2:#e4572e; --p2-soft:#fde9e2;
+    --good:#178a5c; --bad:#c93a36;
+    --amber:#9a6a08; --amber-soft:#fff1cf;
+    --shadow:0 8px 24px rgba(23,32,58,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1322; --panel:#171f33; --panel2:#10182b;
+      --ink:#f2f4fa; --muted:#a8b2c8; --line:#2a3550;
+      --p1:#6ea8ff; --p1-soft:#1b2c52;
+      --p2:#ff8a66; --p2-soft:#472419;
+      --good:#3fd598; --bad:#ff7a72;
+      --amber:#f5c04e; --amber-soft:#3a2d0e;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"IBM Plex Sans Arabic",system-ui,sans-serif; color:var(--ink);
+    background:var(--bg); min-height:100dvh;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:16px 14px 30px}
+  .hidden{display:none!important}
+
+  /* ===== الرئيسية ===== */
+  .hero{text-align:center;padding:16px 0 2px}
+  .hero h1{font-size:2.6rem;font-weight:700;margin:0;line-height:1.2}
+  .hero h1 .ten{color:var(--p2)}
+  .hero p{color:var(--muted);margin:6px 0 0;font-size:1.02rem;line-height:1.75}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:20px;margin-top:18px}
+  .card h2{margin:0 0 10px;font-size:1.12rem;font-weight:700}
+  label.field{display:block;font-weight:600;font-size:.95rem;margin:0 0 7px}
+  input[type="text"]{
+    width:100%;padding:13px 15px;border-radius:15px;border:2px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-family:inherit;font-size:1.08rem;font-weight:600;outline:none}
+  input[type="text"]:focus{border-color:var(--p1)}
+  input.code-input{direction:ltr;text-align:center;letter-spacing:.35em;font-size:1.45rem;font-weight:700;text-transform:uppercase}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    border:none;border-radius:16px;padding:15px 18px;font-family:inherit;
+    font-size:1.1rem;font-weight:700;cursor:pointer;transition:transform .08s,opacity .15s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-p1{background:var(--p1);color:#fff;margin-top:16px}
+  .btn-p2{background:var(--p2);color:#fff;margin-top:14px}
+  @media (prefers-color-scheme: dark){ .btn-p1{color:#0a1730} .btn-p2{color:#2b1206} }
+  .btn-ghost{background:transparent;color:var(--ink);border:2px solid var(--line);margin-top:12px}
+  .note{color:var(--muted);font-size:.9rem;line-height:1.7;margin:10px 0 0}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:600;margin:22px 0 14px;font-size:.92rem}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .settings{margin-top:18px;display:grid;gap:14px}
+  .seg{display:flex;background:var(--panel2);border:1.5px solid var(--line);border-radius:15px;padding:4px;gap:4px}
+  .seg button{flex:1;border:none;background:transparent;color:var(--muted);font-family:inherit;
+    font-size:1rem;font-weight:700;border-radius:11px;padding:9px 4px;cursor:pointer;min-height:2.75rem}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+
+  .rules{margin:0;padding:0;list-style:none}
+  .rules li{display:flex;gap:10px;padding:6px 0;line-height:1.7;font-size:.97rem}
+  .rules .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--amber-soft);color:var(--amber);
+    font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-top:2px}
+
+  /* ===== الغرفة ===== */
+  .room-code{direction:ltr;text-align:center;font-size:2.5rem;font-weight:700;letter-spacing:.28em;
+    background:var(--panel2);border:2px dashed var(--p1);border-radius:18px;padding:14px 6px 14px 20px;margin:10px 0}
+  .waiting{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-weight:600;padding:10px 0;text-align:center;line-height:1.7}
+  .spinner{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--p1);
+    animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .players-line{display:flex;gap:10px;margin:14px 0}
+  .player-chip{flex:1;background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;
+    padding:12px;text-align:center;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player-chip small{display:block;color:var(--muted);font-weight:500;font-size:.78rem}
+  .player-chip.me{border-color:var(--p1)}
+  .settings-summary{text-align:center;font-weight:700;background:var(--amber-soft);color:var(--amber);
+    border-radius:999px;padding:7px 14px;margin:12px auto 2px;width:fit-content;max-width:100%}
+
+  /* ===== اللعب ===== */
+  .topbar{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:stretch}
+  .round-chip{background:var(--panel);border:2px solid var(--line);border-radius:17px;
+    padding:8px 10px;text-align:center;box-shadow:var(--shadow);min-width:0}
+  .round-chip.p1{border-color:var(--p1)} .round-chip.p2{border-color:var(--p2)}
+  .round-chip .name{font-weight:700;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .round-chip .pts{font-size:1.55rem;font-weight:700;line-height:1.15}
+  .round-chip.p1 .pts{color:var(--p1)} .round-chip.p2 .pts{color:var(--p2)}
+  .round-chip .sub{color:var(--muted);font-size:.72rem;font-weight:600}
+  .round-mid{display:flex;align-items:center;justify-content:center}
+  .round-mid span{font-weight:700;font-size:.85rem;background:var(--panel);border:1.5px solid var(--line);
+    border-radius:999px;padding:5px 13px;white-space:nowrap}
+  .timer-row{display:flex;align-items:center;gap:10px;margin:12px 2px 0}
+  .timer-num{font-weight:700;font-size:1.2rem;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+  .timer-num.low{color:var(--bad)}
+  .timer-track{flex:1;height:11px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .timer-fill{height:100%;background:var(--p1);border-radius:999px;transition:width .5s linear}
+  .timer-fill.low{background:var(--bad)}
+  .topic{text-align:center;margin:14px 0 2px}
+  .topic .cat{color:var(--p2);font-weight:700;font-size:.88rem}
+  .topic h2{margin:2px 0;font-size:1.6rem;font-weight:700;line-height:1.35}
+
+  .guess-bar{position:sticky;top:8px;z-index:30;margin-top:12px;background:var(--panel);
+    border:1.5px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:11px}
+  .guess-row{display:flex;gap:8px}
+  .guess-row input{flex:1;min-width:0;font-size:1.18rem;padding:13px 15px}
+  .guess-row .btn{width:auto;margin:0;padding:12px 24px;background:var(--ink);color:var(--bg)}
+  .event-banner{min-height:28px;text-align:center;font-weight:700;color:var(--good);font-size:.98rem;padding:8px 6px 0;line-height:1.6}
+
+  /* الإجابات: اثنتين في كل سطر */
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .slot{background:var(--panel);border:1.5px dashed var(--line);border-radius:17px;
+    padding:10px 12px;min-height:88px;min-width:0;display:flex;flex-direction:column;gap:5px}
+  .slot-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .slot .rank{width:31px;height:31px;flex:0 0 31px;border-radius:50%;background:var(--panel2);
+    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem}
+  .slot .points{font-weight:700;color:var(--amber);background:var(--amber-soft);
+    border-radius:999px;padding:2px 10px;font-size:.8rem;white-space:nowrap}
+  .slot .answer{font-weight:700;font-size:1.08rem;line-height:1.45;color:var(--muted);
+    overflow-wrap:break-word;min-width:0}
+  .slot .who{font-size:.74rem;color:var(--muted);font-weight:600;line-height:1.4}
+  .slot.revealed{border-style:solid}
+  .slot.revealed .answer{color:var(--ink)}
+  .slot.by-p1{border-color:var(--p1);background:var(--p1-soft)}
+  .slot.by-p1 .rank{background:var(--p1);color:#fff;border-color:var(--p1)}
+  .slot.by-p2{border-color:var(--p2);background:var(--p2-soft)}
+  .slot.by-p2 .rank{background:var(--p2);color:#fff;border-color:var(--p2)}
+  @media (prefers-color-scheme: dark){
+    .slot.by-p1 .rank{color:#0a1730} .slot.by-p2 .rank{color:#2b1206}
+  }
+  .slot.missed{opacity:.8}
+  .slot.missed .answer{color:var(--muted)}
+  .slot.just{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.93)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+  /* النتيجة الكلية بعد كل جولة */
+  .panel-end{background:var(--panel);border:2px solid var(--amber);border-radius:22px;
+    box-shadow:var(--shadow);padding:18px;margin:12px 0 4px;text-align:center}
+  .panel-end h2{margin:0 0 4px;font-size:1.45rem;font-weight:700}
+  .panel-end .round-line{margin:2px 0 0;color:var(--muted);font-weight:600;line-height:1.7}
+  .total-title{margin:16px 0 8px;font-weight:700;color:var(--amber);font-size:.95rem}
+  .total-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .total-card{border:2px solid var(--line);border-radius:17px;padding:12px 8px;min-width:0}
+  .total-card.p1{border-color:var(--p1)} .total-card.p2{border-color:var(--p2)}
+  .total-card.leading{background:var(--amber-soft)}
+  .total-card .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .total-card .pts{font-size:2.3rem;font-weight:700;line-height:1.15}
+  .total-card.p1 .pts{color:var(--p1)} .total-card.p2 .pts{color:var(--p2)}
+  .total-card .crown{font-size:.8rem;font-weight:700;color:var(--amber);min-height:1.2em}
+  .panel-end .btn{margin-top:16px}
+
+  .banner{border-radius:16px;padding:13px 16px;font-weight:600;line-height:1.75;margin-bottom:14px;font-size:.95rem}
+  .banner-error{background:var(--p2-soft);color:var(--bad);border:1.5px solid var(--p2)}
+  .banner-info{background:var(--amber-soft);color:var(--ink);border:1.5px solid var(--amber)}
+  .banner .btn{margin-top:10px;background:var(--ink);color:var(--bg)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:max(26px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));z-index:50;
+    background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:999px;
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .25s;max-width:92vw;text-align:center;line-height:1.6}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.good{background:var(--good);color:#fff}
+  .toast.bad{background:var(--bad);color:#fff}
+  .toast.close{background:var(--amber-soft);color:var(--amber);border:2px solid var(--amber)}
+  .missed-box{margin-top:16px;text-align:right}
+  .missed-box .missed-title{font-weight:700;color:var(--amber);font-size:.95rem;margin-bottom:8px;text-align:center}
+  .missed-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+  .missed-chips span{background:var(--panel2);border:1.5px dashed var(--amber);color:var(--ink);
+    border-radius:999px;padding:5px 13px;font-weight:700;font-size:.93rem}
+  .missed-none{text-align:center;color:var(--good);font-weight:700}
+  .leave-link{display:block;text-align:center;margin:20px auto 0;background:none;border:none;
+    color:var(--muted);font-family:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+  .shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(5px)}75%{transform:translateX(-5px)}}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+  .confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .slot.just,.shake,.spinner{animation:none}
+    .confetti{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="connBanner" class="banner banner-error hidden"></div>
+
+  <!-- ======== الرئيسية ======== -->
+  <section id="screenHome">
+    <div class="hero">
+      <h1>تحدي <span class="ten">العشرة</span></h1>
+      <p>موضوع واحد وعشر إجابات مخفية، تخمّنون بنفس الوقت.<br/>الإجابة النادرة تسوى أكثر!</p>
+    </div>
+
+    <div class="card">
+      <label class="field" for="nameInput">اسمك</label>
+      <input type="text" id="nameInput" maxlength="16" placeholder="مثال: حسن" autocomplete="off" />
+
+      <div class="settings">
+        <div>
+          <label class="field">عدد الجولات</label>
+          <div class="seg" id="roundsSeg">
+            <button type="button" data-value="3">٣ جولات</button>
+            <button type="button" data-value="5" class="on">٥ جولات</button>
+            <button type="button" data-value="10">١٠ جولات</button>
+          </div>
+        </div>
+        <div>
+          <label class="field">وقت كل جولة</label>
+          <div class="seg" id="timerSeg">
+            <button type="button" data-value="60">دقيقة</button>
+            <button type="button" data-value="120" class="on">دقيقتين</button>
+            <button type="button" data-value="180">٣ دقائق</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-p1" id="createBtn">إنشاء غرفة جديدة</button>
+      <p class="note">بيطلع لك رابط دعوة ورمز من ٦ حروف. اطرش رابط الدعوة لشريكك، يفتحه من تلفونه ويلقى الرمز جاهز، بس يكتب اسمه ويدخل. ما يحتاج ينزّل أي شيء.</p>
+
+      <div class="divider">عندك رمز غرفة؟</div>
+      <label class="field" for="codeInput">رمز الغرفة</label>
+      <input type="text" id="codeInput" class="code-input" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters" />
+      <button class="btn btn-p2" id="joinBtn">دخول الغرفة</button>
+
+      <button class="btn btn-ghost" id="soloBtn">تجربة فردية (تمرين بروحك)</button>
+    </div>
+
+    <div class="card">
+      <h2>شلون تلعبون؟</h2>
+      <ul class="rules">
+        <li><span class="n">1</span><span>كل جولة فيها موضوع و١٠ إجابات مخفية، مرتبة من الشائعة إلى النادرة.</span></li>
+        <li><span class="n">2</span><span>اكتب تخمينك في الخانة اللي فوق. اللي يسبق للإجابة ياخذ نقاطها: الأولى بنقطة وحدة، والعاشرة بعشر نقاط.</span></li>
+        <li><span class="n">3</span><span>ما يحتاج تكتب الإجابة حرفياً: كلمة قريبة تنحسب، مثل «مناشف» أو «كلينكس» عن «مناديل»، و«مفتاح» عن «مفاتيح»، وحتى لو ناقص حرف.</span></li>
+        <li><span class="n">4</span><span>إذا كلمتك قريبة وايد من إجابة، اللعبة تقول لك «قريب» بدون ما تكشفها.</span></li>
+        <li><span class="n">5</span><span>بعد نهاية كل جولة تطلع النتيجة الكلية والإجابات اللي ما حد لقاها.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======== الغرفة ======== -->
+  <section id="screenLobby" class="hidden">
+    <div class="hero">
+      <h1 style="font-size:2rem">غرفة اللعب</h1>
+    </div>
+    <div class="card">
+      <div id="hostLobby">
+        <p class="note" style="text-align:center;margin-top:0">ارسِل هالرمز لشريكك، وخله يفتح نفس الصفحة من تلفونه ويدخّل الرمز:</p>
+        <div class="room-code" id="roomCodeText">------</div>
+        <button class="btn btn-p2" id="copyInviteBtn" style="margin-top:4px">نسخ رابط الدعوة</button>
+        <button class="btn btn-ghost hidden" id="shareInviteBtn">إرسال رابط الدعوة…</button>
+        <p class="note" style="text-align:center">اطرش رابط الدعوة لشريكك، يفتحه من تلفونه ويلقى الرمز جاهز، بس يكتب اسمه ويدخل.</p>
+        <button class="btn btn-ghost" id="copyCodeBtn">نسخ الرمز بس</button>
+        <div class="players-line">
+          <div class="player-chip me"><span id="lobbyHostName">أنت</span><small>صاحب الغرفة</small></div>
+          <div class="player-chip" id="lobbyGuestChip"><span id="lobbyGuestName">…</span><small id="lobbyGuestSub">بانتظار الانضمام</small></div>
+        </div>
+        <div class="settings-summary" id="hostSettingsSummary"></div>
+        <button class="btn btn-p1" id="startBtn" disabled>ابدأ اللعب</button>
+        <div class="waiting" id="hostWaiting"><span class="spinner"></span> بانتظار دخول شريكك…</div>
+      </div>
+      <div id="guestLobby" class="hidden">
+        <div class="players-line">
+          <div class="player-chip"><span id="guestLobbyHostName">صاحب الغرفة</span><small>صاحب الغرفة</small></div>
+          <div class="player-chip me"><span id="guestLobbyMyName">أنت</span><small>أنت</small></div>
+        </div>
+        <div class="settings-summary" id="guestSettingsSummary"></div>
+        <div class="waiting"><span class="spinner"></span> دخلت الغرفة! بانتظار صاحب الغرفة يبدأ اللعب…</div>
+      </div>
+      <button class="leave-link" id="leaveLobbyBtn">الخروج من الغرفة</button>
+    </div>
+  </section>
+
+  <!-- ======== اللعب ======== -->
+  <section id="screenGame" class="hidden">
+    <div class="topbar">
+      <div class="round-chip p1">
+        <div class="name" id="nameP1">—</div>
+        <div class="pts" id="ptsP1">0</div>
+        <div class="sub">نقاط الجولة</div>
+      </div>
+      <div class="round-mid"><span id="roundLabel">جولة ١</span></div>
+      <div class="round-chip p2">
+        <div class="name" id="nameP2">—</div>
+        <div class="pts" id="ptsP2">0</div>
+        <div class="sub" id="subP2">نقاط الجولة</div>
+      </div>
+    </div>
+
+    <div class="timer-row" id="timerRow">
+      <div class="timer-num" id="timerNum">2:00</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+    </div>
+
+    <div class="topic">
+      <div class="cat" id="topicCat"></div>
+      <h2 id="topicTitle"></h2>
+    </div>
+
+    <!-- الكتابة فوق، قبل الإجابات -->
+    <div class="guess-bar" id="guessBar">
+      <form class="guess-row" id="guessForm">
+        <input type="text" id="guessInput" placeholder="اكتب تخمينك هنا…" autocomplete="off" maxlength="40" />
+        <button class="btn" type="submit" id="guessBtn">خمّن</button>
+      </form>
+    </div>
+    <div class="event-banner" id="eventBanner"></div>
+
+    <!-- النتيجة الكلية: تطلع بعد نهاية كل جولة -->
+    <div id="endPanel" class="panel-end hidden">
+      <h2 id="endTitle"></h2>
+      <p class="round-line" id="endRoundLine"></p>
+      <div class="total-title">النتيجة الكلية</div>
+      <div class="total-grid">
+        <div class="total-card p1" id="totalP1">
+          <div class="name" id="totalNameP1">—</div>
+          <div class="pts" id="totalPtsP1">0</div>
+          <div class="crown" id="crownP1"></div>
+        </div>
+        <div class="total-card p2" id="totalP2">
+          <div class="name" id="totalNameP2">—</div>
+          <div class="pts" id="totalPtsP2">0</div>
+          <div class="crown" id="crownP2"></div>
+        </div>
+      </div>
+      <div class="missed-box" id="missedBox">
+        <div class="missed-title">الإجابات اللي ما حد لقاها</div>
+        <div class="missed-chips" id="missedChips"></div>
+        <div class="missed-none hidden" id="missedNone">كشفتوا العشرة كلها، ما فاتكم شيء!</div>
+      </div>
+      <button class="btn btn-p1 hidden" id="nextBtn">الجولة اللي بعدها</button>
+      <button class="btn btn-p2 hidden" id="rematchBtn">إعادة مباراة — نفس اللاعبين والإعدادات</button>
+      <div class="waiting hidden" id="endWaiting"><span class="spinner"></span> <span id="endWaitingText">بانتظار صاحب الغرفة…</span></div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <button class="leave-link" id="leaveGameBtn">إنهاء والخروج</button>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= بنك المواضيع =================
+   كل قائمة ١٠ إجابات مرتبة من الشائعة (نقطة) إلى النادرة (١٠ نقاط).
+   البدائل الإملائية مفصولة بـ | */
+var TOPICS = [
+ {cat:"أكلات خليجية", t:"أكلات بحرينية وخليجية مشهورة", a:["مجبوس","برياني","هريس","مضروبة","بلاليط","محمر|رز محمر","قوزي","ثريد","جريش","مموش"]},
+ {cat:"حلويات", t:"حلويات عربية", a:["كنافة","بقلاوة","أم علي","لقيمات","بسبوسة","مهلبية","قطايف","زنود الست","عوامة|لقمة القاضي","خنفروش"]},
+ {cat:"مشروبات", t:"مشروبات ساخنة", a:["شاي|چاي","قهوة عربية|قهوة","كرك|شاي كرك","قهوة تركية","نسكافيه","كابتشينو","هوت شوكلت|شوكولاتة ساخنة","يانسون","زنجبيل","سحلب"]},
+ {cat:"فواكه", t:"فواكه", a:["موز","تفاح","برتقال","عنب","بطيخ|جح","مانجو|همبا","فراولة","أناناس","رمان","رطب|تمر"]},
+ {cat:"خضروات", t:"خضروات", a:["بطاطس|بطاط","طماطم|طماط","خيار","جزر","بصل","خس","كوسا","باذنجان","فلفل","بامية"]},
+ {cat:"حيوانات", t:"حيوانات", a:["قط|قطة|بسة","كلب","حصان","جمل","أسد","فيل","أرنب","بطة","صقر","غزال"]},
+ {cat:"جغرافيا", t:"دول عربية", a:["مصر","السعودية","الإمارات","الكويت","قطر","البحرين","عمان","الأردن","المغرب","العراق"]},
+ {cat:"البحرين", t:"مناطق ومدن في البحرين", a:["المنامة","المحرق","الرفاع","مدينة عيسى","مدينة حمد","سترة","البديع","جدحفص","عالي","الدراز"]},
+ {cat:"مهن", t:"مهن ووظائف", a:["طبيب|دكتور","معلم|مدرس","مهندس","شرطي","طباخ|شيف","سائق","ممرض","محامي","صحفي","غواص"]},
+ {cat:"رياضة", t:"رياضات", a:["كرة قدم|كورة","سباحة","كرة سلة","تنس","جري|ركض","ملاكمة","كرة طائرة","جولف","ركوب خيل|فروسية","غوص"]},
+ {cat:"ألوان", t:"ألوان", a:["أحمر","أزرق","أخضر","أصفر","أبيض","أسود","وردي","برتقالي","بنفسجي","فيروزي"]},
+ {cat:"البيت", t:"أشياء في المطبخ", a:["ثلاجة","فرن","قدر|جدر","سكين","ملعقة","صحن","خلاط","غلاية|غوري","مقلاة","مبشرة"]},
+ {cat:"السيارة", t:"أشياء داخل السيارة", a:["مقعد|كرسي","مقود|دركسون|سكان","مرآة|مراية","مكيف","راديو","حزام أمان","مساحات","بوق|هرن","إطار احتياطي|سبير","طفاية حريق"]},
+ {cat:"مواصلات", t:"وسائل نقل", a:["سيارة","طائرة","قطار","سفينة","دراجة|سيكل","حافلة|باص","مترو","دراجة نارية","قارب","منطاد"]},
+ {cat:"الجسم", t:"أعضاء الجسم", a:["قلب","عين","يد","رأس","قدم|رجل","أنف","أذن","فم","كبد","رئة"]},
+ {cat:"ملابس", t:"ملابس", a:["قميص","بنطلون","فستان","حذاء","عباية","ثوب|دشداشة","جاكيت","قبعة","شال","عقال"]},
+ {cat:"موسيقى", t:"آلات موسيقية", a:["عود","بيانو","جيتار","كمان","طبل","ناي","قانون","دف","مزمار","ربابة"]},
+ {cat:"البحر", t:"أشياء تشوفها في البحر", a:["سمك","موج","شاطئ","سفينة","صدف","لؤلؤ","مرجان","شبكة صيد|شبكة","منارة","قرش"]},
+ {cat:"البحر", t:"أسماك تؤكل في الخليج", a:["هامور","شعري","صافي","كنعد","زبيدي","سيباس","بدح","قرقفان","جنم","حلوايوه"]},
+ {cat:"طيور", t:"طيور", a:["حمامة","عصفور","صقر","بطة","دجاجة","بومة","نسر","بطريق","هدهد","فلامنجو"]},
+ {cat:"المدرسة", t:"أشياء في المدرسة", a:["كتاب","قلم","دفتر","سبورة","حقيبة|شنطة","مسطرة","ممحاة","مقعد|كرسي","جرس","طباشير"]},
+ {cat:"تقنية", t:"أجهزة إلكترونية", a:["هاتف|تلفون|جوال|موبايل","تلفزيون","لابتوب","سماعات","ساعة ذكية","كاميرا","تابلت|آيباد","طابعة","راوتر","درون"]},
+ {cat:"مشروبات", t:"مشروبات باردة", a:["ماء|ماي","عصير","لبن","ليمون|ليموناضة","آيس كوفي|قهوة باردة","سموذي","ميلك شيك","تمر هندي","كركديه","جلاب"]},
+ {cat:"الطبخ", t:"بهارات وتوابل", a:["ملح","فلفل أسود","كركم","كمون","قرفة|دارسين","هيل","زعفران","زنجبيل","بابريكا","لومي"]},
+ {cat:"يوميات", t:"أشياء تحملها في حقيبتك", a:["هاتف|تلفون|جوال","محفظة","مفاتيح|مفتاح","نظارة شمسية|نظارة|عوينات","عطر","مناديل|مناشف|كلينكس","شاحن","قلم","مكياج","كتاب"]},
+ {cat:"البحرين", t:"أماكن تزورها في البحرين", a:["باب البحرين","قلعة البحرين","متحف البحرين الوطني|المتحف الوطني","سوق المنامة","جزر أمواج|أمواج","محمية العرين|العرين","شجرة الحياة","قلعة عراد","بيت القرآن","جسر الملك فهد"]},
+ {cat:"مناسبات", t:"مناسبات وأعياد", a:["رمضان","عيد الفطر","عيد الأضحى","عيد ميلاد","زواج|عرس","يوم وطني","تخرج","قرقاعون","ليلة الحنة|حنة","الناصفة"]},
+ {cat:"يوميات", t:"أول ما تصحى من النوم", a:["منبه","هاتف|تلفون|جوال","قهوة","فطور","حمام|دش","فرشاة أسنان|أسنان","ملابس","شمس","رياضة","صلاة الفجر|فجر"]},
+ {cat:"ألعاب", t:"ألعاب طاولة وورق", a:["شطرنج","دومينو","لودو","كيرم","بلوت","مونوبولي","طاولة زهر|طاولة","جنجفة","دامة","صبة"]},
+ {cat:"ضيافة", t:"ضيافة خليجية", a:["قهوة","هيل","تمر","دلة","فنجان","زعفران","قرنفل|مسمار","ماء ورد","حلوى بحرينية|حلوى","مكسرات"]},
+ {cat:"طبيعة", t:"أشياء في الصحراء", a:["رمل","جمل","خيمة","نخلة","شمس","بئر","واحة","صقر","عقرب","سراب"]},
+ {cat:"أسواق", t:"أشياء في السوق الشعبي", a:["تمر","بهارات","عطور","بخور","أقمشة","ذهب","حلويات","قهوة","سلال","فخار"]},
+ {cat:"تراث بحريني", t:"مهن قديمة في البحرين", a:["صياد","غواص","حداد","نجار","نوخذة","قلاف","طواش","فخاري","نساج","سيب"]},
+ {cat:"طبيعة", t:"أشياء في السماء", a:["شمس","قمر","نجوم","غيوم|سحاب","طائرة","قوس قزح","برق","شهاب","كوكب","مجرة"]},
+ {cat:"أكلات عالمية", t:"أكلات عالمية مشهورة", a:["بيتزا","برجر","سوشي","باستا","تاكو","كاري","ستيك","رامن","بوريتو","فاهيتا"]},
+ {cat:"مخبوزات", t:"مخبوزات وحلويات غربية", a:["كرواسون","دونات","كيك","براوني","تشيز كيك","مافن","بان كيك","وافل","تيراميسو","ماكرون"]},
+ {cat:"البيت", t:"أشياء في الحمام", a:["مرآة|مراية","منشفة","صابون","شامبو","فرشاة أسنان","معجون أسنان","دش","مغسلة|حوض","سشوار|مجفف شعر","ليفة"]},
+ {cat:"البيت", t:"أشياء في غرفة النوم", a:["سرير","مخدة|وسادة","بطانية","دولاب|خزانة","ستارة","مصباح|أباجورة","منبه","سجادة","مرآة|مراية","مكيف"]},
+ {cat:"أدوات", t:"أدوات تصليح", a:["مطرقة","مفك","منشار","مسمار","برغي","كماشة","شريط قياس|متر","مثقاب|دريل","سلم","مفتاح ربط"]},
+ {cat:"جغرافيا", t:"دول أوروبية", a:["فرنسا","إيطاليا","إسبانيا","ألمانيا","بريطانيا","اليونان","سويسرا","هولندا","البرتغال","النرويج"]},
+ {cat:"جغرافيا", t:"مدن عالمية مشهورة", a:["لندن","باريس","دبي","نيويورك","طوكيو","القاهرة","إسطنبول","روما","بانكوك","سيدني"]},
+ {cat:"كرتون", t:"شخصيات كرتون", a:["ميكي ماوس|ميكي","سبونج بوب","باتمان","سوبرمان","سندريلا","سيمبا","بيكاتشو","دورا","ماشا","هالك"]},
+ {cat:"البيت", t:"أشياء في الحديقة", a:["شجرة","ورد","عشب","نافورة","مقعد|كرسي","أرجوحة","مظلة","مسبح","شواية","فانوس"]},
+ {cat:"تقنية", t:"تطبيقات في تلفونك", a:["واتساب","إنستغرام|انستقرام","يوتيوب","تيك توك","سناب شات|سناب","تويتر","فيسبوك","تيليغرام|تلغرام","نتفليكس","زوم"]},
+ {cat:"سفر", t:"أشياء تاخذها معك في السفر", a:["جواز سفر|جواز","حقيبة|شنطة","تذكرة","كاميرا","شاحن","نظارة شمسية|نظارة","واقي شمس|كريم شمس","حذاء","خريطة","وسادة رقبة"]},
+ {cat:"العمل", t:"أشياء على مكتب العمل", a:["كمبيوتر|حاسوب","طابعة","مكتب","كرسي","ملف","دباسة","مقص","آلة حاسبة|حاسبة","هاتف|تلفون","تقويم|روزنامة"]},
+ {cat:"البحر", t:"مأكولات بحرية", a:["روبيان|ربيان","سلطعون|قبقب","محار","حبار","لوبستر","سردين","تونة","بلح البحر","أخطبوط","سمك مشوي"]},
+ {cat:"شتاء", t:"أشياء شتوية", a:["معطف|جاكيت","قفازات","وشاح|شال","قبعة صوف","مدفأة|دفاية","بطانية","جوارب","بوت","شوكولاتة ساخنة|هوت شوكلت","مظلة|مطرية"]},
+ {cat:"صيف", t:"أشياء صيفية", a:["مسبح","بحر","آيس كريم","نظارة شمسية|نظارة","قبعة","واقي شمس|كريم شمس","مروحة","بطيخ|جح","عصير","مكيف"]},
+ {cat:"أطفال", t:"ألعاب أطفال", a:["كرة","دمية|عروسة","مكعبات","سيارة لعبة","بازل|أحجية","دراجة|سيكل","طائرة ورقية","يويو","فقاعات صابون","ألوان مائية"]},
+ {cat:"صحة", t:"أشياء في المستشفى", a:["طبيب|دكتور","ممرض","سرير","حقنة|إبرة","دواء","سماعة طبية","كرسي متحرك","غرفة عمليات","أشعة","ضمادة|لصقة"]},
+ {cat:"حلويات", t:"نكهات آيس كريم", a:["فانيليا","شوكولاتة","فراولة","مانجو|همبا","فستق","كراميل","قهوة","ليمون","توت","مستكة"]},
+ {cat:"أماكن", t:"أشياء في المسجد", a:["مئذنة","محراب","سجادة صلاة","مصحف","مسبحة","منبر","قبة","هلال","مكبر صوت","ميضأة"]},
+ {cat:"يوميات", t:"أشياء في ثلاجتك الحين", a:["حليب|لبن","بيض","جبن","عصير","خضروات","فواكه","لحم","دجاج","زبادي|روب","كاتشب"]}
+];
+
+/*MATCH-START*/
+/* ================= مطابقة الإجابات بمرونة =================
+   تقبل: المرادفات (مناديل = مناشف = كلينكس)، المفرد والجمع
+   (مفتاح = مفاتيح)، وحرف ناقص أو زايد أو مبدّل مكانه. */
+function norm(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ً-ٰٟ]/g,"")
+    .replace(/ـ/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه")
+    .replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/چ/g,"ج").replace(/گ/g,"ك").replace(/پ/g,"ب").replace(/ڤ/g,"ف")
+    .replace(/[^؀-ۿa-z0-9 ]/g," ")
+    .split(/\s+/).filter(Boolean)
+    .map(function(w){
+      if(w.length>4 && w.indexOf("وال")===0) w = w.slice(3);
+      else if(w.length>4 && (w.indexOf("بال")===0 || w.indexOf("لال")===0)) w = w.slice(3);
+      else if(w.length>3 && w.indexOf("ال")===0) w = w.slice(2);
+      return w;
+    })
+    .join(" ");
+}
+function flat(s){ return norm(s).replace(/ /g,""); }
+
+/* مجموعات مرادفات: أي كلمة في المجموعة تنحسب عن الباقي */
+var SYN_GROUPS = [
+ ["مناديل","مناشف","كلينكس","محارم","فاين","منديل","منشفة"],
+ ["هاتف","تلفون","جوال","موبايل","محمول","ايفون"],
+ ["مفاتيح","مفتاح"],
+ ["سيارة","مركبة"],
+ ["دراجة","سيكل","بسكليت"],
+ ["دراجة نارية","دباب","موتورسيكل"],
+ ["حقيبة","شنطة","جنطة"],
+ ["حذاء","جزمة","شوز"],
+ ["بطاطس","بطاط","بطاطا"],
+ ["طماطم","طماط","طماطة","بندورة"],
+ ["باذنجان","بيديان"],
+ ["كوسا","كوسة"],
+ ["مانجو","همبا","منجا","مانجا"],
+ ["بطيخ","جح","رقي","دلاع"],
+ ["رطب","تمر","بلح"],
+ ["قط","قطة","بسة","بس"],
+ ["كلب","جلب"],
+ ["حصان","خيل","فرس"],
+ ["جمل","بعير","ناقة"],
+ ["دجاجة","دجاج","فرخة"],
+ ["سمك","سمكة","سمج"],
+ ["ماء","ماي","مياه","مويه"],
+ ["قهوة","كوفي"],
+ ["شاي","چاي","شاهي"],
+ ["خبز","عيش","صمون"],
+ ["أرز","رز","عيش"],
+ ["لحم","لحمة"],
+ ["دجاج","فراخ"],
+ ["بيض","بيضة"],
+ ["حليب","لبن"],
+ ["جبن","جبنة"],
+ ["نظارة","نظارات","عوينات"],
+ ["محفظة","بوك"],
+ ["شاحن","چارجر"],
+ ["عطر","برفيوم"],
+ ["مكياج","ميكب","ميك اب"],
+ ["كتاب","كتب"],
+ ["قلم","أقلام"],
+ ["دفتر","دفاتر","كراسة"],
+ ["ممحاة","مساحة","استيكة"],
+ ["سبورة","صبورة","لوح"],
+ ["مقعد","كرسي","كراسي"],
+ ["مقود","دركسون","سكان","ستيرنق"],
+ ["مرآة","مراية","مرايا","منظرة"],
+ ["مكيف","تكييف","ايسي"],
+ ["راديو","مسجل"],
+ ["بوق","هرن","بوري"],
+ ["إطار احتياطي","سبير"],
+ ["ثلاجة","براد"],
+ ["قدر","جدر","طنجرة","حلة"],
+ ["سكين","سكينة","موس"],
+ ["ملعقة","ملاعق","خاشوقة"],
+ ["صحن","صحون","طبق","أطباق","ماعون","مواعين"],
+ ["غلاية","غوري","إبريق"],
+ ["مقلاة","مقلى","طاوة"],
+ ["تلفزيون","تلفاز","تيفي"],
+ ["لابتوب","كمبيوتر محمول"],
+ ["سماعات","سماعة","هيدفون","ايربودز"],
+ ["كاميرا","كاميرة"],
+ ["تابلت","آيباد"],
+ ["طابعة","برنتر"],
+ ["راوتر","مودم","واي فاي"],
+ ["درون","طائرة مسيرة"],
+ ["طائرة","طيارة","طائرات"],
+ ["سفينة","سفن","باخرة","مركب"],
+ ["قارب","قوارب","طراد"],
+ ["حافلة","باص","باصات"],
+ ["منطاد","بالون"],
+ ["طبيب","دكتور","طبيبة"],
+ ["معلم","مدرس","أستاذ","معلمة"],
+ ["مهندس","مهندسة"],
+ ["شرطي","شرطة","عسكري"],
+ ["طباخ","شيف","طباخة"],
+ ["سائق","سواق","درايفر"],
+ ["ممرض","ممرضة","نيرس"],
+ ["محامي","محامية"],
+ ["صحفي","صحفية","إعلامي"],
+ ["غواص","غيص"],
+ ["عباية","عباءة","عبايات"],
+ ["ثوب","دشداشة"],
+ ["فستان","فساتين","نفنوف"],
+ ["بنطلون","بنطرون"],
+ ["جاكيت","كوت"],
+ ["قبعة","كاب","طاقية"],
+ ["عقال","عقل"],
+ ["مجبوس","كبسة"],
+ ["ثريد","تشريب"],
+ ["عصير","عصائر","جوس"],
+ ["ليمون","ليموناضة","ليمونات"],
+ ["سموذي","سموثي"],
+ ["ميلك شيك","ميلكشيك"],
+ ["تمر هندي","صبار"],
+ ["هوت شوكلت","هوت تشوكلت","شوكولاتة ساخنة","كاكاو"],
+ ["كرك","شاي كرك"],
+ ["قرفة","دارسين"],
+ ["هيل","حبهان"],
+ ["لومي","ليمون أسود"],
+ ["جيتار","غيتار","قيتار"],
+ ["كمان","كمانجة"],
+ ["طبل","طبول","طبلة"],
+ ["دف","دفوف","طار"],
+ ["شطرنج","شطرنج"],
+ ["دومينو","دومنه"],
+ ["طاولة زهر","طاولة","نرد"],
+ ["جنجفة","ورق لعب","كوتشينة"],
+ ["فطور","ريوق","إفطار"],
+ ["حمام","دش","شاور","استحمام"],
+ ["فرشاة أسنان","فرشة أسنان"],
+ ["ملابس","هدوم"],
+ ["رياضة","تمرين"],
+ ["صلاة الفجر","فجر"],
+ ["عيد الفطر","عيد فطر"],
+ ["عيد الأضحى","عيد أضحى","عيد الحج"],
+ ["زواج","عرس","زفاف"],
+ ["يوم وطني","عيد وطني"],
+ ["قرقاعون","قرقيعان"],
+ ["ليلة الحنة","حنة","حناء"],
+ ["الناصفة","ناصفة"],
+ ["جزر أمواج","أمواج"],
+ ["محمية العرين","العرين"],
+ ["جسر الملك فهد","جسر السعودية"],
+ ["عطور","عطر","عطورات"],
+ ["أقمشة","قماش"],
+ ["سلال","سلة"],
+ ["فخار","فخاريات"],
+ ["بهارات","بهار"],
+ ["حلويات","حلو"],
+ ["رمل","رمال","رملة"],
+ ["خيمة","خيام"],
+ ["نخلة","نخل","نخيل"],
+ ["بئر","بير","آبار"],
+ ["عقرب","عقارب"],
+ ["قمر","هلال","بدر"],
+ ["نجوم","نجم"],
+ ["غيوم","سحاب","غيم"],
+ ["قوس قزح","قوس المطر"],
+ ["برق","صاعقة"],
+ ["شهاب","شهب","نيزك"],
+ ["كوكب","كواكب"],
+ ["موج","أمواج","موجة"],
+ ["شاطئ","ساحل"],
+ ["صدف","أصداف","صدفة"],
+ ["لؤلؤ","لولو","لؤلؤة"],
+ ["شبكة صيد","شبكة","شبك"],
+ ["منارة","فنار"],
+ ["قرش","قروش","سمك قرش"],
+ ["سيباس","قاروص"],
+ ["حمامة","حمام"],
+ ["عصفور","عصافير"],
+ ["صقر","صقور"],
+ ["بطة","بط"],
+ ["بومة","بوم"],
+ ["نسر","نسور"],
+ ["بطريق","بطاريق"],
+ ["فلامنجو","فلامنغو","نحام"],
+ ["أسد","أسود","ليث"],
+ ["فيل","أفيال","فيلة"],
+ ["أرنب","أرانب","أرنبة"],
+ ["غزال","غزلان","غزالة"],
+ ["قلب","قلوب"],
+ ["عين","عيون"],
+ ["يد","إيد","يدين","أيادي"],
+ ["رأس","راس","روس"],
+ ["قدم","رجل","أقدام","أرجل"],
+ ["أنف","خشم","مناخير"],
+ ["أذن","أذنين"],
+ ["فم","حلج","بوز"],
+ ["كبد","كبدة"],
+ ["رئة","رئتين"],
+ ["أحمر","حمر"],
+ ["أزرق","زرق"],
+ ["أخضر","خضر"],
+ ["أصفر","صفر"],
+ ["وردي","بمبي","زهري","بينك"],
+ ["بنفسجي","موف"],
+ ["فيروزي","تركوازي"],
+ ["كرة قدم","كورة","كرة القدم","فوتبول"],
+ ["سباحة","سبح"],
+ ["كرة سلة","سلة","باسكت"],
+ ["جري","ركض"],
+ ["ملاكمة","بوكسينغ"],
+ ["كرة طائرة","كرة الطائرة","فولي"],
+ ["جولف","غولف"],
+ ["ركوب خيل","فروسية"],
+ ["غوص","غطس"],
+ ["السعودية","سعودية","المملكة"],
+ ["الإمارات","إمارات"],
+ ["الكويت","كويت"],
+ ["البحرين","بحرين"],
+ ["عمان","سلطنة عمان"],
+ ["الأردن","أردن"],
+ ["المغرب","مغرب"],
+ ["العراق","عراق"],
+ ["المنامة","منامة"],
+ ["المحرق","محرق"],
+ ["الرفاع","رفاع"],
+ ["البديع","بديع"],
+ ["الدراز","دراز"],
+ ["موز","موزة"],
+ ["تفاح","تفاحة"],
+ ["برتقال","برتقالة"],
+ ["فراولة","فراوله"],
+ ["رمان","رمانة"],
+ ["خيار","خيارة"],
+ ["جزر","جزرة"],
+ ["بصل","بصلة"],
+ ["بامية","باميا"],
+ ["دلة","دلال"],
+ ["فنجان","فناجين"],
+ ["قرنفل","مسمار"],
+ ["ماء ورد","ماي ورد"],
+ ["حلوى بحرينية","حلوى"],
+ ["نوخذة","نوخذه"],
+ ["مساحات","مساحة زجاج"],
+ ["حزام أمان","حزام"],
+ ["طفاية حريق","طفاية"],
+ ["ساعة ذكية","ساعة"],
+ ["آيس كوفي","قهوة باردة","ايس كوفي"],
+ ["أم علي","ام علي"],
+ ["زنود الست","زنود"],
+ ["عوامة","لقمة القاضي"],
+ ["مهلبية","محلبية"],
+ ["لقيمات","لقيمات"],
+ ["متحف البحرين الوطني","المتحف الوطني","المتحف"],
+ ["سوق المنامة","السوق"],
+ ["قلعة البحرين","القلعة"],
+ ["باب البحرين","باب البحرين"],
+ ["شجرة الحياة","شجرة الحياه"],
+ ["بيت القرآن","بيت القران"],
+ ["برجر","برغر","همبرغر","همبرجر"],
+ ["باستا","مكرونة","معكرونة"],
+ ["رامن","رامين"],
+ ["كرواسون","كروسان"],
+ ["دونات","دونتس","دونت"],
+ ["كيك","كيكة","كيكات"],
+ ["تشيز كيك","تشيزكيك"],
+ ["بان كيك","بانكيك"],
+ ["منشفة","مناشف","فوطة"],
+ ["صابون","صابونة"],
+ ["فرشاة أسنان","فرشة أسنان"],
+ ["معجون أسنان","معجون اسنان"],
+ ["مغسلة","حوض","مغاسل"],
+ ["سشوار","مجفف شعر","استشوار"],
+ ["مخدة","وسادة","مخدات","وسائد"],
+ ["بطانية","بطانيات","لحاف"],
+ ["دولاب","خزانة","كبت"],
+ ["ستارة","ستائر","بردة"],
+ ["مصباح","أباجورة","لمبة","ليت"],
+ ["سجادة","سجاد","زربية"],
+ ["مطرقة","شاكوش","مطارق"],
+ ["مفك","درنفيس","مفكات"],
+ ["مسمار","مسامير"],
+ ["برغي","براغي"],
+ ["كماشة","زرادية"],
+ ["شريط قياس","متر قياس"],
+ ["مثقاب","دريل","شنيور"],
+ ["سلم","سلالم"],
+ ["مفتاح ربط","مفتاح انجليزي"],
+ ["فرنسا","فرنسا"],
+ ["إيطاليا","ايطاليا"],
+ ["إسبانيا","اسبانيا"],
+ ["ألمانيا","المانيا"],
+ ["بريطانيا","انجلترا","إنجلترا"],
+ ["هولندا","هولندا"],
+ ["البرتغال","برتغال"],
+ ["النرويج","نرويج"],
+ ["إسطنبول","اسطنبول","اسطنبول"],
+ ["بانكوك","بانكوك"],
+ ["ميكي ماوس","ميكي"],
+ ["سبونج بوب","سبونجبوب"],
+ ["شجرة","شجر","أشجار"],
+ ["ورد","ورود","وردة"],
+ ["عشب","حشيش"],
+ ["نافورة","نافورات"],
+ ["أرجوحة","مرجيحة","درجاحة"],
+ ["مظلة","مطرية","شمسية"],
+ ["مسبح","حمام سباحة","بركة سباحة"],
+ ["شواية","منقل"],
+ ["فانوس","فوانيس"],
+ ["واتساب","واتس اب","واتس"],
+ ["إنستغرام","انستقرام","انستا","انستغرام"],
+ ["يوتيوب","يوتيوب"],
+ ["تيك توك","تيكتوك"],
+ ["سناب شات","سناب","سنابشات"],
+ ["تويتر","تويتر"],
+ ["فيسبوك","فيس بوك"],
+ ["تيليغرام","تلغرام","تليجرام"],
+ ["نتفليكس","نتفلكس"],
+ ["جواز سفر","جواز","باسبورت"],
+ ["تذكرة","تذاكر","تيكت"],
+ ["واقي شمس","كريم شمس","صن بلوك"],
+ ["خريطة","خرائط","ماب"],
+ ["وسادة رقبة","مخدة رقبة"],
+ ["كمبيوتر","حاسوب","كمبيوترات"],
+ ["مكتب","مكاتب"],
+ ["ملف","ملفات","فايل"],
+ ["دباسة","دباسات"],
+ ["مقص","مقصات"],
+ ["آلة حاسبة","حاسبة","كالكوليتر"],
+ ["تقويم","روزنامة","كلندر"],
+ ["روبيان","ربيان","جمبري"],
+ ["سلطعون","قبقب","كابوريا"],
+ ["محار","محارة"],
+ ["حبار","حبار"],
+ ["لوبستر","استاكوزا","كركند"],
+ ["تونة","تونا"],
+ ["بلح البحر","بلح بحر"],
+ ["أخطبوط","اخطبوط"],
+ ["معطف","كوت"],
+ ["قفازات","قفاز","دسوس"],
+ ["وشاح","شال"],
+ ["قبعة صوف","طاقية صوف"],
+ ["مدفأة","دفاية","هيتر"],
+ ["جوارب","جورب","شراب"],
+ ["بوت","حذاء شتوي"],
+ ["بحر","بحار"],
+ ["آيس كريم","ايس كريم","ايسكريم","بوظة"],
+ ["مروحة","مراوح","بانكة"],
+ ["دمية","عروسة","دمى"],
+ ["مكعبات","مكعب","ليغو","ليجو"],
+ ["سيارة لعبة","سيارة لعب"],
+ ["بازل","أحجية","بازلز"],
+ ["طائرة ورقية","طيارة ورق"],
+ ["يويو","يو يو"],
+ ["فقاعات صابون","فقاعات"],
+ ["ألوان مائية","الوان مائية"],
+ ["حقنة","إبرة","ابرة"],
+ ["دواء","أدوية","علاج"],
+ ["سماعة طبية","سماعة دكتور"],
+ ["كرسي متحرك","كرسي عجلات"],
+ ["غرفة عمليات","عمليات"],
+ ["أشعة","اشعة","أشعة سينية"],
+ ["ضمادة","لصقة","بلاستر"],
+ ["فانيليا","فانيلا"],
+ ["شوكولاتة","شوكولا","شوكلت"],
+ ["فستق","فستق حلبي"],
+ ["كراميل","كراميل"],
+ ["توت","توت بري"],
+ ["مستكة","مستكه"],
+ ["مئذنة","مئذنة"],
+ ["سجادة صلاة","سجادة صلاه"],
+ ["مصحف","قرآن","قران"],
+ ["مسبحة","سبحة"],
+ ["مكبر صوت","مكبرات صوت"],
+ ["ميضأة","مكان وضوء"],
+ ["زبادي","روب","يوغرت"],
+ ["كاتشب","كتشب"],
+ ["خضروات","خضار","خضرة"],
+ ["فواكه","فاكهة","فواكة"]
+];
+var SYN_MAP = {};
+SYN_GROUPS.forEach(function(group){
+  var members = group.map(norm);
+  members.forEach(function(m){ SYN_MAP[m] = members; });
+});
+function expandEntry(entry){
+  var out = {}, list = [];
+  entry.split("|").forEach(function(alt){
+    var n = norm(alt);
+    if(!n) return;
+    var forms = [n];
+    if(SYN_MAP[n]) forms = forms.concat(SYN_MAP[n]);
+    forms.forEach(function(f){
+      if(!out[f]){ out[f] = true; list.push(f); }
+    });
+  });
+  return list;
+}
+TOPICS.forEach(function(topic){
+  topic.expanded = topic.a.map(expandEntry);
+});
+
+/* جذع الكلمة: حذف لواحق الجمع والضمائر والتأنيث */
+var SUFFIXES = ["يات","ات","ين","ون","ان","ها","هم","هن","كم","كن","نا","ني","ه","ي","ك"];
+function stem(w){
+  var changed = true;
+  while(changed){
+    changed = false;
+    for(var i=0;i<SUFFIXES.length;i++){
+      var suf = SUFFIXES[i];
+      if(w.length - suf.length >= 3 && w.slice(-suf.length) === suf){
+        w = w.slice(0, -suf.length);
+        changed = true;
+        break;
+      }
+    }
+  }
+  return w;
+}
+/* هيكل الحروف: حذف حروف المد (مفاتيح ومفتاح كلاهما «مفتح») */
+function skeleton(w){ return w.replace(/[اوي]/g,""); }
+/* حروف متقاربة في النطق الخليجي */
+function fold(w){
+  return w.replace(/ث/g,"ت").replace(/ذ/g,"د").replace(/ظ/g,"ز")
+          .replace(/ض/g,"د").replace(/ص/g,"س").replace(/ط/g,"ت")
+          .replace(/ق/g,"ج");
+}
+function collapse(w){ return w.replace(/(.)\1+/g,"$1"); }
+
+/* مسافة تحرير مع تبديل حرفين متجاورين بخطوة وحدة */
+function editDistance(a, b){
+  var la = a.length, lb = b.length;
+  if(Math.abs(la-lb) > 2) return 99;
+  var d = [];
+  for(var i=0;i<=la;i++){ d.push([i]); }
+  for(var j=1;j<=lb;j++){ d[0].push(j); }
+  for(i=1;i<=la;i++){
+    for(j=1;j<=lb;j++){
+      var cost = a[i-1] === b[j-1] ? 0 : 1;
+      d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost);
+      if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]){
+        d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+      }
+    }
+  }
+  return d[la][lb];
+}
+function isSubset(small, big){
+  return small.every(function(w){ return big.indexOf(w) !== -1; });
+}
+
+/* درجة مطابقة التخمين مع بديل واحد: 0 مطابق، 1 قريب جداً، 2 حرف ناقص/زايد، -1 لا */
+function matchScore(guessNorm, altNorm){
+  var g = guessNorm.replace(/ /g,""), a = altNorm.replace(/ /g,"");
+  if(g === a) return {tier:0, dist:0};
+  var gWords = guessNorm.split(" "), aWords = altNorm.split(" ");
+  /* كلمة من الإجابة أو الإجابة داخل كلام أطول: «نظارة» عن «نظارة شمسية» */
+  if((gWords.length < aWords.length && isSubset(gWords, aWords)) ||
+     (aWords.length < gWords.length && isSubset(aWords, gWords))){
+    return {tier:1, dist:0};
+  }
+  var gs = stem(g), as = stem(a);
+  if(gs === as && gs.length >= 3) return {tier:1, dist:0};
+  if(fold(g) === fold(a)) return {tier:1, dist:0};
+  if(collapse(g) === collapse(a)) return {tier:1, dist:0};
+  var gk = skeleton(g), ak = skeleton(a);
+  if(gk === ak && gk.length >= 2 && g.charAt(0) === a.charAt(0) &&
+     g.charAt(g.length-1) === a.charAt(a.length-1) &&
+     Math.abs(g.length - a.length) <= 3){
+    return {tier:1, dist:0};
+  }
+  if(Math.min(g.length, a.length) >= 4 &&
+     (a.indexOf(g) === 0 || g.indexOf(a) === 0) &&
+     Math.abs(g.length - a.length) <= 2){
+    return {tier:1, dist:0};
+  }
+  /* حرف ناقص أو زايد أو مبدّل */
+  var d = Math.min(editDistance(g, a), editDistance(gs, as));
+  var limit = Math.max(g.length, a.length) >= 7 ? 2 : 1;
+  if(Math.min(g.length, a.length) >= 4 && d <= limit) return {tier:2, dist:d};
+  if(gk.length >= 4 && ak.length >= 4 && g.charAt(0) === a.charAt(0) &&
+     editDistance(gk, ak) <= 1){
+    return {tier:2, dist:1};
+  }
+  return null;
+}
+
+/* إيجاد الإجابة المطابقة. يرجع {index} أو {ambiguous:true} أو null */
+function matchGuess(guess, topic, revealed){
+  var g = norm(guess);
+  if(g.replace(/ /g,"").length < 2) return null;
+  var best = null, group = [];
+  topic.expanded.forEach(function(alts, idx){
+    var score = null;
+    alts.forEach(function(alt){
+      var s = matchScore(g, alt);
+      if(s && (!score || s.tier < score.tier ||
+              (s.tier === score.tier && s.dist < score.dist))){
+        score = s;
+      }
+    });
+    if(!score) return;
+    if(!best || score.tier < best.tier ||
+       (score.tier === best.tier && score.dist < best.dist)){
+      best = score; group = [idx];
+    } else if(score.tier === best.tier && score.dist === best.dist){
+      group.push(idx);
+    }
+  });
+  if(!best) return null;
+  if(group.length === 1) return {index:group[0]};
+  /* قريبة من أكثر من إجابة: إذا وحدة بس باقية ما انكشفت، هي المقصودة */
+  var open = group.filter(function(i){ return !(revealed && revealed[i]); });
+  if(open.length === 1) return {index:open[0]};
+  if(open.length === 0) return {index:group[0]};
+  return {ambiguous:true};
+}
+
+/* هل التخمين قريب وايد من إجابة لسه ما انكشفت؟ بدون ما نكشف أي وحدة */
+function closeToAlt(g, alt){
+  var a = alt.replace(/ /g,""), gg = g.replace(/ /g,"");
+  if(Math.min(gg.length, a.length) < 3) return false;
+  var d = Math.min(editDistance(gg, a), editDistance(stem(gg), stem(a)));
+  if(d === 1) return true;
+  if(d === 2 && Math.min(gg.length, a.length) >= 5 && gg.charAt(0) === a.charAt(0)) return true;
+  if(d === 3 && Math.min(gg.length, a.length) >= 8 &&
+     gg.slice(0,2) === a.slice(0,2)) return true;
+  var gk = skeleton(gg), ak = skeleton(a);
+  if(gk.length >= 3 && ak.length >= 3 && editDistance(gk, ak) <= 1 &&
+     gg.charAt(0) === a.charAt(0)) return true;
+  var prefix = 0;
+  while(prefix < Math.min(gg.length, a.length) && gg.charAt(prefix) === a.charAt(prefix)) prefix++;
+  if(prefix >= 4 && prefix >= Math.min(gg.length, a.length) - 1) return true;
+  /* كلمة وحدة من التخمين قريبة من كلمة في إجابة من كلمتين */
+  var gWords = g.split(" "), aWords = alt.split(" ");
+  if(gWords.length === 1 && aWords.length > 1){
+    return aWords.some(function(w){ return w.length >= 4 && closeToAlt(g, w); });
+  }
+  return false;
+}
+function isCloseGuess(guess, topic, revealed){
+  var g = norm(guess);
+  if(g.replace(/ /g,"").length < 3) return false;
+  for(var i=0;i<topic.expanded.length;i++){
+    if(revealed && revealed[i]) continue;
+    var alts = topic.expanded[i];
+    for(var j=0;j<alts.length;j++){
+      if(closeToAlt(g, alts[j])) return true;
+    }
+  }
+  return false;
+}
+/*MATCH-END*/
+
+/* ================= أدوات ================= */
+function $(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg, kind){
+  var el = $("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (kind ? " " + kind : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = "toast"; }, 2800);
+}
+var audioCtx = null;
+function beep(freq, dur, delay){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime + (delay||0));
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (delay||0) + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime + (delay||0));
+    o.stop(audioCtx.currentTime + (delay||0) + dur);
+  }catch(e){}
+}
+function soundGood(){ beep(660,.15,0); beep(880,.2,.12); }
+function soundBad(){ beep(200,.2,0); }
+function soundClose(){ beep(520,.14,0); beep(520,.14,.18); }
+function confetti(){
+  var box = document.createElement("div"); box.className = "confetti";
+  var colors = ["#2563eb","#f5b942","#e4572e","#178a5c","#6ea8ff"];
+  for(var i=0;i<70;i++){
+    var p = document.createElement("i");
+    p.style.left = Math.random()*100 + "vw";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+    p.style.animationDelay = (Math.random()*0.7) + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 5200);
+}
+function fmtTime(sec){
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + ":" + (s<10 ? "0" : "") + s;
+}
+function settingsText(totalRounds, roundSeconds){
+  var rounds = totalRounds === 3 ? "٣ جولات" : totalRounds === 10 ? "١٠ جولات" : "٥ جولات";
+  var time = roundSeconds === 60 ? "دقيقة" : roundSeconds === 180 ? "٣ دقائق" : "دقيقتين";
+  return rounds + " · " + time + " لكل جولة";
+}
+
+/* ================= حالة اللعبة ================= */
+var PEER_PREFIX = "tahadi-ashara-";
+var role = null;
+var myId = "p1";
+var myName = "";
+var peer = null, conn = null;
+var roomCode = "";
+var joinTimeout = null;
+var selectedRounds = 5;
+var selectedSeconds = 120;
+
+var S = null;
+function freshState(){
+  return {
+    phase:"lobby", round:0, totalRounds:selectedRounds, roundSeconds:selectedSeconds,
+    players:{ p1:{name:"",score:0}, p2:null },
+    topic:null, revealed:[], roundScores:{p1:0,p2:0},
+    endsAt:0, timeLeft:0, usedTopics:[], lastEvent:null, eventSeq:0,
+    guestConnected:false
+  };
+}
+function publicState(){
+  var showAll = (S.phase === "roundEnd" || S.phase === "matchEnd");
+  var slots = [];
+  if(S.topic){
+    for(var i=0;i<10;i++){
+      var r = S.revealed[i];
+      slots.push({
+        rank:i+1, points:i+1,
+        revealed: !!r, missed: showAll && !r,
+        text: (r || showAll) ? S.topic.a[i].split("|")[0] : null,
+        by: r ? r.by : null,
+        byName: r ? S.players[r.by].name : null
+      });
+    }
+  }
+  return {
+    phase:S.phase, round:S.round, totalRounds:S.totalRounds, roundSeconds:S.roundSeconds,
+    players:{
+      p1:{name:S.players.p1.name, score:S.players.p1.score},
+      p2:S.players.p2 ? {name:S.players.p2.name, score:S.players.p2.score} : null
+    },
+    topicCat:S.topic ? S.topic.cat : "", topicTitle:S.topic ? S.topic.t : "",
+    slots:slots, timeLeft:S.timeLeft, roundScores:S.roundScores,
+    lastEvent:S.lastEvent, guestConnected:S.guestConnected
+  };
+}
+var view = null;
+var lastSeenEvent = 0;
+var prevPhase = null;
+
+function broadcast(){
+  var ps = publicState();
+  view = ps;
+  render();
+  if(role === "host" && conn && conn.open){
+    try{ conn.send({type:"state", state:ps}); }catch(e){}
+  }
+}
+function sendFeedback(to, msg, kind){
+  if(to === myId || role === "solo"){
+    toast(msg, kind);
+    if(kind === "bad") soundBad();
+    if(kind === "good") soundGood();
+    if(kind === "close") soundClose();
+  }
+  else if(conn && conn.open){ try{ conn.send({type:"feedback", msg:msg, kind:kind}); }catch(e){} }
+}
+function setEvent(text, slotIndex){
+  S.eventSeq++;
+  S.lastEvent = {id:S.eventSeq, text:text, slot:(typeof slotIndex==="number"?slotIndex:-1)};
+}
+
+/* ================= منطق الجولات ================= */
+var tickTimer = null;
+function startMatch(totalRounds, roundSeconds){
+  S.totalRounds = totalRounds; S.roundSeconds = roundSeconds;
+  S.players.p1.score = 0; if(S.players.p2) S.players.p2.score = 0;
+  S.usedTopics = []; S.round = 0;
+  nextRound();
+}
+function nextRound(){
+  S.round++;
+  var pool = TOPICS.map(function(_,i){return i;}).filter(function(i){ return S.usedTopics.indexOf(i)===-1; });
+  if(!pool.length){ S.usedTopics = []; pool = TOPICS.map(function(_,i){return i;}); }
+  var idx = pool[Math.floor(Math.random()*pool.length)];
+  S.usedTopics.push(idx);
+  S.topic = TOPICS[idx];
+  S.revealed = new Array(10).fill(null);
+  S.roundScores = {p1:0,p2:0};
+  S.phase = "playing";
+  S.timeLeft = S.roundSeconds;
+  S.endsAt = Date.now() + S.roundSeconds*1000;
+  setEvent("بدأت الجولة " + S.round + " — اكتبوا تخمينكم فوق!", -1);
+  startTicking();
+  broadcast();
+}
+function startTicking(){
+  stopTicking();
+  tickTimer = setInterval(function(){
+    if(!S || S.phase !== "playing"){ stopTicking(); return; }
+    var left = Math.max(0, Math.round((S.endsAt - Date.now())/1000));
+    if(left !== S.timeLeft){
+      S.timeLeft = left;
+      if(left <= 0){ endRound("انتهى الوقت!"); return; }
+      broadcast();
+    }
+  }, 250);
+}
+function stopTicking(){ if(tickTimer){ clearInterval(tickTimer); tickTimer = null; } }
+function endRound(reason){
+  stopTicking();
+  S.phase = (S.round >= S.totalRounds) ? "matchEnd" : "roundEnd";
+  setEvent(reason, -1);
+  broadcast();
+}
+function handleGuess(playerId, text){
+  if(S.phase !== "playing") return;
+  var clean = String(text||"").trim();
+  if(!clean) return;
+  var m = matchGuess(clean, S.topic, S.revealed);
+  if(m && m.ambiguous){
+    sendFeedback(playerId, "قريب! كلمتك قريبة من أكثر من إجابة، اكتبها أوضح شوي", "close");
+    return;
+  }
+  if(!m){
+    if(isCloseGuess(clean, S.topic, S.revealed)){
+      sendFeedback(playerId, "قريب! كلمتك قريبة وايد من وحدة من الإجابات، عدّلها شوي وجرّب مرة ثانية", "close");
+    } else {
+      sendFeedback(playerId, "مو موجودة في القائمة، جرّب غيرها", "bad");
+    }
+    return;
+  }
+  var i = m.index;
+  var answerName = S.topic.a[i].split("|")[0];
+  if(S.revealed[i]){
+    sendFeedback(playerId, "«" + answerName + "» انكشفت من قبل!", "bad");
+    return;
+  }
+  S.revealed[i] = {by:playerId};
+  S.players[playerId].score += (i+1);
+  S.roundScores[playerId] += (i+1);
+  setEvent(S.players[playerId].name + " كشف «" + answerName + "» +" + (i+1), i);
+  sendFeedback(playerId, "صح! «" + answerName + "» +" + (i+1) + (i===0 ? " نقطة" : " نقاط"), "good");
+  if(S.revealed.every(Boolean)){ endRound("انكشفت العشرة كلها!"); }
+  else broadcast();
+}
+
+/* ================= العرض ================= */
+function showScreen(name){
+  $("screenHome").classList.toggle("hidden", name!=="home");
+  $("screenLobby").classList.toggle("hidden", name!=="lobby");
+  $("screenGame").classList.toggle("hidden", name!=="game");
+}
+function render(){
+  if(!view) return;
+  if(view.phase === "lobby"){
+    showScreen("lobby");
+    renderLobby();
+    prevPhase = view.phase;
+    return;
+  }
+  showScreen("game");
+  if(prevPhase !== view.phase){
+    window.scrollTo(0,0);
+    prevPhase = view.phase;
+  }
+  var p1 = view.players.p1, p2 = view.players.p2;
+  /* أثناء اللعب: نقاط الجولة بس. النتيجة الكلية بعد نهاية الجولة. */
+  $("nameP1").textContent = p1.name + (myId==="p1" ? " (أنت)" : "");
+  $("ptsP1").textContent = view.roundScores.p1;
+  if(p2){
+    $("nameP2").textContent = p2.name + (myId==="p2" ? " (أنت)" : "");
+    $("ptsP2").textContent = view.roundScores.p2;
+    $("subP2").textContent = (role==="host" && !view.guestConnected) ? "غير متصل" : "نقاط الجولة";
+  } else {
+    $("nameP2").textContent = "تمرين فردي";
+    $("ptsP2").textContent = "—";
+    $("subP2").textContent = "خمّن بروحك";
+  }
+  $("roundLabel").textContent = "جولة " + view.round + " من " + view.totalRounds;
+
+  var playing = view.phase === "playing";
+  $("timerRow").style.visibility = playing ? "visible" : "hidden";
+  $("timerNum").textContent = fmtTime(view.timeLeft);
+  $("timerNum").classList.toggle("low", view.timeLeft <= 10);
+  var pct = view.roundSeconds ? Math.max(0, Math.min(100, view.timeLeft/view.roundSeconds*100)) : 0;
+  $("timerFill").style.width = pct + "%";
+  $("timerFill").classList.toggle("low", view.timeLeft <= 10);
+
+  $("topicCat").textContent = view.topicCat;
+  $("topicTitle").textContent = view.topicTitle;
+  $("eventBanner").textContent = view.lastEvent ? view.lastEvent.text : "";
+
+  var justSlot = -1;
+  if(view.lastEvent && view.lastEvent.id !== lastSeenEvent){
+    justSlot = view.lastEvent.slot;
+    if(lastSeenEvent !== 0 && justSlot >= 0 && role === "guest") soundGood();
+    lastSeenEvent = view.lastEvent.id;
+    if(view.phase === "matchEnd") confetti();
+  }
+
+  var board = $("board");
+  board.innerHTML = "";
+  view.slots.forEach(function(slot, i){
+    var div = document.createElement("div");
+    div.className = "slot" + (slot.revealed ? " revealed by-" + slot.by : "") +
+      (slot.missed ? " revealed missed" : "") + (i === justSlot ? " just" : "");
+    var answerHtml, whoHtml = "";
+    if(slot.revealed){
+      answerHtml = escapeHtml(slot.text);
+      whoHtml = '<div class="who">كشفها ' + escapeHtml(slot.byName) + "</div>";
+    } else if(slot.missed){
+      answerHtml = escapeHtml(slot.text);
+      whoHtml = '<div class="who">ما حد كشفها</div>';
+    } else {
+      answerHtml = "؟ ؟ ؟";
+    }
+    div.innerHTML =
+      '<div class="slot-top"><div class="rank">' + slot.rank + "</div>" +
+      '<div class="points">' + slot.points + (slot.points===1 ? " نقطة" : " نقاط") + "</div></div>" +
+      '<div class="answer">' + answerHtml + "</div>" + whoHtml;
+    board.appendChild(div);
+  });
+
+  $("guessInput").disabled = !playing;
+  $("guessBtn").disabled = !playing;
+  $("guessBar").classList.toggle("hidden", !playing);
+  $("eventBanner").classList.toggle("hidden", !playing);
+
+  var endPanel = $("endPanel");
+  if(view.phase === "roundEnd" || view.phase === "matchEnd"){
+    endPanel.classList.remove("hidden");
+    var rs = view.roundScores;
+    $("endRoundLine").textContent = "نقاط هذي الجولة: " + p1.name + " +" + rs.p1 +
+      (p2 ? " · " + p2.name + " +" + rs.p2 : "");
+    $("totalNameP1").textContent = p1.name + (myId==="p1" ? " (أنت)" : "");
+    $("totalPtsP1").textContent = p1.score;
+    if(p2){
+      $("totalNameP2").textContent = p2.name + (myId==="p2" ? " (أنت)" : "");
+      $("totalPtsP2").textContent = p2.score;
+    } else {
+      $("totalNameP2").textContent = "تمرين فردي";
+      $("totalPtsP2").textContent = "—";
+    }
+    var p1Lead = !!p2 && p1.score > p2.score;
+    var p2Lead = !!p2 && p2.score > p1.score;
+    $("totalP1").classList.toggle("leading", p1Lead);
+    $("totalP2").classList.toggle("leading", p2Lead);
+    $("crownP1").textContent = p1Lead ? "المتصدر" : "";
+    $("crownP2").textContent = p2Lead ? "المتصدر" : "";
+
+    var missed = view.slots.filter(function(s){ return s.missed; });
+    $("missedChips").innerHTML = missed.map(function(s){
+      return "<span>" + s.rank + ". " + escapeHtml(s.text) + "</span>";
+    }).join("");
+    $("missedNone").classList.toggle("hidden", missed.length > 0);
+    $("missedChips").classList.toggle("hidden", missed.length === 0);
+
+    if(view.phase === "roundEnd"){
+      $("endTitle").textContent = "انتهت الجولة " + view.round + " من " + view.totalRounds;
+      $("nextBtn").classList.toggle("hidden", role === "guest");
+      $("rematchBtn").classList.add("hidden");
+      $("endWaitingText").textContent = "بانتظار صاحب الغرفة يبدأ الجولة اللي بعدها…";
+      $("endWaiting").classList.toggle("hidden", role !== "guest");
+    } else {
+      var winnerText;
+      if(!p2) winnerText = "🏆 جمعت " + p1.score + " نقطة. أحسنت!";
+      else if(p1.score === p2.score) winnerText = "🏆 تعادل!";
+      else winnerText = "🏆 الفائز: " + (p1.score > p2.score ? p1.name : p2.name);
+      $("endTitle").textContent = winnerText;
+      $("nextBtn").classList.add("hidden");
+      $("rematchBtn").classList.toggle("hidden", role === "guest");
+      $("endWaitingText").textContent = "بانتظار صاحب الغرفة يبدأ مباراة جديدة بنفس الإعدادات…";
+      $("endWaiting").classList.toggle("hidden", role !== "guest");
+    }
+  } else {
+    endPanel.classList.add("hidden");
+  }
+}
+function renderLobby(){
+  var summary = settingsText(view.totalRounds, view.roundSeconds);
+  if(role === "host"){
+    $("hostLobby").classList.remove("hidden");
+    $("guestLobby").classList.add("hidden");
+    $("roomCodeText").textContent = roomCode || "------";
+    $("lobbyHostName").textContent = view.players.p1.name + " (أنت)";
+    var g = view.players.p2;
+    $("lobbyGuestName").textContent = g ? g.name : "…";
+    $("lobbyGuestSub").textContent = g ? (view.guestConnected ? "دخل الغرفة ✓" : "انقطع اتصاله") : "بانتظار الانضمام";
+    $("hostSettingsSummary").textContent = summary;
+    $("startBtn").disabled = !(g && view.guestConnected);
+    $("hostWaiting").classList.toggle("hidden", !!(g && view.guestConnected));
+  } else if(role === "guest"){
+    $("hostLobby").classList.add("hidden");
+    $("guestLobby").classList.remove("hidden");
+    $("guestLobbyHostName").textContent = view.players.p1.name;
+    $("guestLobbyMyName").textContent = (view.players.p2 ? view.players.p2.name : myName) + " (أنت)";
+    $("guestSettingsSummary").textContent = summary;
+  }
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+/* ================= الاتصال (PeerJS / WebRTC) ================= */
+function showBanner(html, isError){
+  var b = $("connBanner");
+  b.innerHTML = html;
+  b.className = "banner " + (isError ? "banner-error" : "banner-info");
+}
+function hideBanner(){ $("connBanner").className = "banner hidden"; }
+function peerLibMissing(){ return typeof Peer === "undefined"; }
+function libError(){
+  showBanner("ما قدرنا نحمّل مكتبة الاتصال. تأكد إن تلفونك متصل بالإنترنت وحدّث الصفحة، أو جرّب التجربة الفردية الحين.", true);
+}
+function makeCode(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+  for(var i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function cleanupPeer(){
+  stopTicking();
+  if(conn){ try{ conn.close(); }catch(e){} conn = null; }
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+  clearTimeout(joinTimeout);
+}
+
+/* ----- المضيف ----- */
+var hostRetries = 0;
+function createRoom(){
+  if(peerLibMissing()){ libError(); return; }
+  role = "host"; myId = "p1"; hostRetries = 0;
+  S = freshState();
+  S.players.p1.name = myName;
+  roomCode = makeCode();
+  openHostPeer();
+  view = publicState();
+  showScreen("lobby"); renderLobby();
+  toast("جاري إنشاء الغرفة…");
+}
+function openHostPeer(){
+  if(conn){ try{ conn.close(); }catch(e){} conn = null; }
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+  peer = new Peer(PEER_PREFIX + roomCode.toLowerCase(), {debug:0});
+  peer.on("open", function(){
+    hideBanner();
+    toast("غرفتك جاهزة، الرمز: " + roomCode, "good");
+    if(view && view.phase === "lobby") renderLobby();
+  });
+  peer.on("connection", function(c){
+    if(conn && conn.open && conn !== c){ try{ conn.close(); }catch(e){} }
+    conn = c;
+    wireHostConn(c);
+  });
+  peer.on("disconnected", function(){
+    showBanner("انقطع الاتصال لحظة… نحاول نرجع بنفس رمز الغرفة.", false);
+    try{ peer.reconnect(); }catch(e){}
+  });
+  peer.on("error", function(err){
+    if(err.type === "unavailable-id" && hostRetries < 5){
+      hostRetries++;
+      roomCode = makeCode();
+      openHostPeer();
+      if(view) renderLobby();
+      return;
+    }
+    if(err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed"){
+      showBanner("في مشكلة بالاتصال بخادم الربط. تأكد من الإنترنت عندك، وبعدين اضغط «إعادة المحاولة». رمز غرفتك بيبقى نفسه: <b dir='ltr'>" + roomCode + "</b>" +
+        "<button class='btn' onclick='retryHost()'>إعادة المحاولة</button>", true);
+      return;
+    }
+    showBanner("صارت مشكلة بالاتصال (" + err.type + "). جرّب تحدّث الصفحة وتنشئ غرفة جديدة.", true);
+  });
+}
+function retryHost(){ hideBanner(); openHostPeer(); }
+function wireHostConn(c){
+  c.on("data", function(msg){
+    if(!msg || !msg.type) return;
+    if(msg.type === "join"){
+      var name = String(msg.name||"شريكك").slice(0,16) || "شريكك";
+      if(!S.players.p2){
+        S.players.p2 = {name:name, score:0};
+      } else {
+        S.players.p2.name = name;
+      }
+      S.guestConnected = true;
+      hideBanner();
+      setEvent(name + " دخل الغرفة", -1);
+      broadcast();
+      toast(name + " دخل الغرفة ✓", "good");
+    }
+    else if(msg.type === "guess"){ handleGuess("p2", msg.text); }
+  });
+  c.on("close", function(){
+    if(conn === c){
+      S.guestConnected = false;
+      if(S.phase === "playing" || S.phase === "roundEnd"){
+        showBanner("انقطع اتصال شريكك. خله يفتح نفس الصفحة ويدخّل نفس الرمز <b dir='ltr'>" + roomCode + "</b> وبيرجع لنفس المباراة ونقاطه محفوظة.", false);
+      }
+      broadcast();
+    }
+  });
+  c.on("error", function(){});
+}
+
+/* ----- الضيف ----- */
+function joinRoom(code){
+  if(peerLibMissing()){ libError(); return; }
+  role = "guest"; myId = "p2"; roomCode = code;
+  hideBanner();
+  toast("جاري الاتصال بالغرفة…");
+  $("joinBtn").disabled = true;
+  cleanupPeer();
+  peer = new Peer({debug:0});
+  peer.on("open", function(){
+    conn = peer.connect(PEER_PREFIX + code.toLowerCase(), {reliable:true});
+    wireGuestConn();
+    clearTimeout(joinTimeout);
+    joinTimeout = setTimeout(function(){
+      if(!conn || !conn.open){
+        $("joinBtn").disabled = false;
+        showBanner("ما قدرنا نوصل للغرفة. تأكد إن الرمز صحيح، وإن صاحب الغرفة فاتح الصفحة عنده ومتصل بالإنترنت، وبعدين جرّب مرة ثانية.", true);
+      }
+    }, 15000);
+  });
+  peer.on("disconnected", function(){ try{ peer.reconnect(); }catch(e){} });
+  peer.on("error", function(err){
+    $("joinBtn").disabled = false;
+    clearTimeout(joinTimeout);
+    if(err.type === "peer-unavailable"){
+      showBanner("ما لقينا غرفة بهالرمز. تأكد من الرمز حرف حرف، وإن صاحب الغرفة أنشأ الغرفة وفاتح الصفحة الحين.", true);
+    } else if(err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed"){
+      showBanner("في مشكلة بالاتصال بخادم الربط. تأكد من الإنترنت عندك وجرّب مرة ثانية.", true);
+    } else {
+      showBanner("صارت مشكلة بالاتصال (" + err.type + "). جرّب مرة ثانية.", true);
+    }
+  });
+}
+function wireGuestConn(){
+  conn.on("open", function(){
+    clearTimeout(joinTimeout);
+    $("joinBtn").disabled = false;
+    hideBanner();
+    conn.send({type:"join", name:myName});
+    toast("اتصلت بالغرفة ✓", "good");
+  });
+  conn.on("data", function(msg){
+    if(!msg || !msg.type) return;
+    if(msg.type === "state"){ view = msg.state; render(); }
+    else if(msg.type === "feedback"){
+      toast(msg.msg, msg.kind);
+      if(msg.kind === "bad") soundBad();
+      if(msg.kind === "good") soundGood();
+      if(msg.kind === "close") soundClose();
+    }
+  });
+  conn.on("close", function(){
+    showBanner("انقطع الاتصال بصاحب الغرفة. تأكد من الإنترنت عندك، واضغط «إعادة الاتصال» وبترجع لنفس المباراة." +
+      "<button class='btn' onclick='reconnectGuest()'>إعادة الاتصال</button>", true);
+  });
+  conn.on("error", function(){});
+}
+function reconnectGuest(){ joinRoom(roomCode); }
+
+/* ================= أحداث الواجهة ================= */
+function wireSeg(id, onPick){
+  var seg = $(id);
+  seg.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if(!btn) return;
+    Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){
+      b.classList.toggle("on", b === btn);
+    });
+    onPick(parseInt(btn.getAttribute("data-value"), 10));
+  });
+}
+wireSeg("roundsSeg", function(v){ selectedRounds = v; });
+wireSeg("timerSeg", function(v){ selectedSeconds = v; });
+
+function readName(){
+  var n = $("nameInput").value.trim();
+  if(!n){ toast("اكتب اسمك أول", "bad"); $("nameInput").focus(); return null; }
+  return n.slice(0,16);
+}
+$("createBtn").addEventListener("click", function(){
+  var n = readName(); if(!n) return;
+  myName = n; hideBanner(); createRoom();
+});
+$("joinBtn").addEventListener("click", function(){
+  var n = readName(); if(!n) return;
+  var code = $("codeInput").value.trim().toUpperCase();
+  if(code.length !== 6){ toast("رمز الغرفة ٦ حروف وأرقام", "bad"); $("codeInput").focus(); return; }
+  myName = n; joinRoom(code);
+});
+$("soloBtn").addEventListener("click", function(){
+  var n = readName(); if(!n) return;
+  myName = n; role = "solo"; myId = "p1";
+  S = freshState(); S.players.p1.name = myName;
+  hideBanner();
+  startMatch(selectedRounds, selectedSeconds);
+});
+$("copyCodeBtn").addEventListener("click", function(){
+  var done = function(){ toast("اننسخ الرمز: " + roomCode, "good"); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(roomCode).then(done, function(){ toast("الرمز: " + roomCode); });
+  } else toast("الرمز: " + roomCode);
+});
+/* رابط دعوة فيه رمز الغرفة جاهز */
+function inviteLink(){
+  var base = window.location.href.split(/[?#]/)[0];
+  return base + "?room=" + encodeURIComponent(roomCode);
+}
+function copyText(text, doneMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(
+      function(){ toast(doneMsg, "good"); },
+      function(){ toast(text); });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(doneMsg, "good"); }
+    catch(e){ toast(text); }
+    ta.remove();
+  }
+}
+$("copyInviteBtn").addEventListener("click", function(){
+  if(!roomCode) return;
+  copyText(inviteLink(), "اننسخ رابط الدعوة، اطرشه لشريكك");
+});
+if(navigator.share){
+  $("shareInviteBtn").classList.remove("hidden");
+  $("shareInviteBtn").addEventListener("click", function(){
+    if(!roomCode) return;
+    navigator.share({
+      title:"تحدي العشرة",
+      text:"تعال نلعب تحدي العشرة! افتح الرابط واكتب اسمك وادخل على طول:",
+      url:inviteLink()
+    }).catch(function(){});
+  });
+}
+$("startBtn").addEventListener("click", function(){
+  if(role !== "host") return;
+  startMatch(S.totalRounds, S.roundSeconds);
+});
+$("nextBtn").addEventListener("click", function(){
+  if(role === "guest") return;
+  nextRound();
+});
+$("rematchBtn").addEventListener("click", function(){
+  if(role === "guest") return;
+  startMatch(S.totalRounds, S.roundSeconds);
+});
+$("guessForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var input = $("guessInput");
+  var text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  if(role === "guest"){
+    if(conn && conn.open) conn.send({type:"guess", text:text});
+    else toast("أنت غير متصل الحين، أعد الاتصال أول", "bad");
+  } else {
+    var before = S.revealed.filter(Boolean).length;
+    handleGuess("p1", text);
+    if(S.revealed.filter(Boolean).length === before){
+      input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+    }
+  }
+  input.focus();
+});
+function leaveGame(){
+  cleanupPeer();
+  role = null; view = null; S = null; lastSeenEvent = 0; prevPhase = null;
+  hideBanner();
+  $("joinBtn").disabled = false;
+  showScreen("home");
+}
+$("leaveLobbyBtn").addEventListener("click", leaveGame);
+$("leaveGameBtn").addEventListener("click", leaveGame);
+$("codeInput").addEventListener("input", function(){
+  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+});
+
+/* فتح رابط دعوة: الرمز جاهز، بس الاسم ويدخل */
+(function(){
+  var code = "", name = "";
+  try{
+    var params = new URLSearchParams(window.location.search);
+    code = params.get("room") || params.get("code") || "";
+    name = params.get("name") || "";
+    if(!code && window.location.hash){
+      var hash = window.location.hash.replace(/^#/, "");
+      var hashParams = new URLSearchParams(hash);
+      code = hashParams.get("room") || hashParams.get("code") || (/^[A-Za-z0-9]{6}$/.test(hash) ? hash : "");
+    }
+  }catch(e){}
+  code = String(code).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);
+  if(code.length !== 6) return;
+  $("codeInput").value = code;
+  if(name) $("nameInput").value = String(name).slice(0,16);
+  $("joinBtn").textContent = "دخول الغرفة " + code;
+  showBanner("وصلتك دعوة للعب تحدي العشرة! رمز الغرفة <b dir='ltr'>" + code + "</b> جاهز عندك تحت، بس اكتب اسمك واضغط «دخول الغرفة».", false);
+  if(name){
+    myName = String(name).slice(0,16);
+    setTimeout(function(){ joinRoom(code); }, 400);
+  } else {
+    setTimeout(function(){ $("nameInput").focus(); }, 300);
+  }
+})();
+</script>
+</body>
+</html>
